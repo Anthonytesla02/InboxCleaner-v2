@@ -1,0 +1,66 @@
+# Environment variables and secrets
+.env
+*.env
+credentials.json
+token.pickle
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv
+venv/
+ENV/
+env/
+.env/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Session data and temporary files
+session_data/
+*.log
+*.tmp
+
+# Cache directories
+.cache/
+.pythonlibs/
+.local/
+.upm/
+
+# Dependencies
+uv.lock
+
+# Replit specific (keep .replit for deployment)
+# .replit - keeping this for Replit deployment
+
+# Generated files
+generated-icon.png
+encoded_creds.txt
+main.py
+TECHNICAL_GUIDE.md
