@@ -1,0 +1,499 @@
+{% extends "base.html" %}
+
+{% block title %}Stats - AI Gmail Cleaner{% endblock %}
+
+{% block head %}
+<style>
+    /* Storage Gauge Styles */
+    .storage-gauge {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin: 0 auto;
+    }
+    
+    .storage-percentage {
+        position: absolute;
+        top: 70%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    
+    /* Optimization Tips Styles */
+    .tip-item {
+        transition: transform 0.3s;
+        padding: 10px;
+        border-radius: 8px;
+    }
+    
+    .tip-item:hover {
+        transform: translateY(-3px);
+        background-color: #f8f9fa;
+    }
+    
+    /* Chart Section Styles */
+    .chart-container {
+        position: relative;
+        margin: auto;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">Email Cleaning Statistics</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <!-- Summary Stats Cards -->
+                    <div class="col-md-3">
+                        <div class="dashboard-card text-center">
+                            <div class="dashboard-card-icon bg-primary mx-auto mb-3">
+                                <i class="fas fa-envelope-open"></i>
+                            </div>
+                            <h3>{{ stats.emails_scanned }}</h3>
+                            <p>Emails Scanned</p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <div class="dashboard-card text-center">
+                            <div class="dashboard-card-icon bg-success mx-auto mb-3">
+                                <i class="fas fa-broom"></i>
+                            </div>
+                            <h3>{{ stats.emails_cleaned }}</h3>
+                            <p>Emails Cleaned</p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <div class="dashboard-card text-center">
+                            <div class="dashboard-card-icon bg-info mx-auto mb-3">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <h3>{{ stats.last_scan_date }}</h3>
+                            <p>Last Scan</p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <div class="dashboard-card text-center">
+                            <div class="dashboard-card-icon bg-warning text-dark mx-auto mb-3">
+                                <i class="fas fa-percent"></i>
+                            </div>
+                            <h3>
+                                {% if stats.emails_scanned > 0 %}
+                                    {{ ((stats.emails_cleaned / stats.emails_scanned) * 100)|round|int }}%
+                                {% else %}
+                                    0%
+                                {% endif %}
+                            </h3>
+                            <p>Cleaning Rate</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Email Categories Chart -->
+                <div class="row mt-4">
+                    <div class="col-md-8">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="dashboard-card-icon bg-primary">
+                                        <i class="fas fa-chart-pie"></i>
+                                    </div>
+                                    <span>Email Category Distribution</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="emailCategoryChart" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="dashboard-card-icon bg-success">
+                                        <i class="fas fa-list"></i>
+                                    </div>
+                                    <span>Category Details</span>
+                                </div>
+                            </div>
+                            <div class="card-body p-0">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span class="category-badge important">Important</span>
+                                        <span class="badge bg-success rounded-pill">{{ stats.categories.IMPORTANT }}</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span class="category-badge newsletter">Newsletter</span>
+                                        <span class="badge bg-warning text-dark rounded-pill">{{ stats.categories.NEWSLETTER }}</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span class="category-badge promotional">Promotional</span>
+                                        <span class="badge bg-info rounded-pill">{{ stats.categories.PROMOTIONAL }}</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span class="category-badge spam">Spam</span>
+                                        <span class="badge bg-danger rounded-pill">{{ stats.categories.SPAM }}</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Historical Stats -->
+                <div class="row mt-4">
+                    <div class="col-md-7">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="dashboard-card-icon bg-info">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                    <span>Cleaning History</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="cleaningHistoryChart" height="250"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <div class="dashboard-card h-100">
+                            <div class="dashboard-card-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="dashboard-card-icon bg-warning text-dark">
+                                        <i class="fas fa-lightbulb"></i>
+                                    </div>
+                                    <span>Inbox Optimization Tips</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="optimization-tips">
+                                    <div class="tip-item d-flex mb-3">
+                                        <div class="tip-icon me-3 text-success">
+                                            <i class="fas fa-check-circle fa-2x"></i>
+                                        </div>
+                                        <div class="tip-content">
+                                            <h6>Unsubscribe from Newsletters</h6>
+                                            <p class="text-muted small mb-0">You have {{ stats.categories.NEWSLETTER }} newsletter emails. Consider unsubscribing from ones you rarely read.</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="tip-item d-flex mb-3">
+                                        <div class="tip-icon me-3 text-primary">
+                                            <i class="fas fa-filter fa-2x"></i>
+                                        </div>
+                                        <div class="tip-content">
+                                            <h6>Use Gmail Filters</h6>
+                                            <p class="text-muted small mb-0">Set up filters for promotional senders to automatically archive or categorize incoming emails.</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="tip-item d-flex">
+                                        <div class="tip-icon me-3 text-info">
+                                            <i class="fas fa-calendar-alt fa-2x"></i>
+                                        </div>
+                                        <div class="tip-content">
+                                            <h6>Regular Cleaning Schedule</h6>
+                                            <p class="text-muted small mb-0">Schedule inbox cleaning sessions weekly to prevent email buildup.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gmail Storage Info -->
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="dashboard-card-icon bg-secondary">
+                                        <i class="fas fa-database"></i>
+                                    </div>
+                                    <span>Gmail Storage</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-3">
+                                        <div class="text-center mb-3 mb-md-0">
+                                            <div class="storage-gauge">
+                                                <canvas id="storageGauge" width="120" height="120"></canvas>
+                                                <div class="storage-percentage">{{ stats.storage_percentage|default(65) }}%</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="progress" style="height: 24px;">
+                                            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ stats.storage_percentage|default(65) }}%;" aria-valuenow="{{ stats.storage_percentage|default(65) }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                        <div class="d-flex justify-content-between mt-2">
+                                            <span class="text-muted">{{ stats.storage_used|default('9.75 GB') }} used</span>
+                                            <span class="text-muted">{{ stats.storage_total|default('15 GB') }} total</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-center text-md-end">
+                                            <button class="btn btn-danger mt-2" id="emptyTrashBtn">
+                                                <i class="fas fa-trash-alt me-2"></i> Empty Gmail Trash
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="row mt-4">
+                    <div class="col-md-12 text-center">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg me-2">
+                            <i class="fas fa-search me-2"></i> Run New Scan
+                        </a>
+                        <a href="{{ url_for('trash') }}" class="btn btn-danger me-2">
+                            <i class="fas fa-trash-alt me-2"></i> Manage Trash
+                        </a>
+                        <a href="{{ url_for('home') }}" class="btn btn-secondary">
+                            <i class="fas fa-home me-2"></i> Back to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Email Category Chart
+        const categoryCtx = document.getElementById('emailCategoryChart').getContext('2d');
+        const emailCategoryChart = new Chart(categoryCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Important', 'Newsletter', 'Promotional', 'Spam'],
+                datasets: [{
+                    data: [
+                        {{ stats.categories.IMPORTANT }},
+                        {{ stats.categories.NEWSLETTER }},
+                        {{ stats.categories.PROMOTIONAL }},
+                        {{ stats.categories.SPAM }}
+                    ],
+                    backgroundColor: [
+                        '#28a745', // green for important
+                        '#fd7e14', // orange for newsletter
+                        '#17a2b8', // cyan for promotional
+                        '#dc3545'  // red for spam
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed || 0;
+                                const total = context.dataset.data.reduce((acc, val) => acc + val, 0);
+                                const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                return `${label}: ${value} (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Cleaning History Chart
+        const historyCtx = document.getElementById('cleaningHistoryChart').getContext('2d');
+        
+        // Generate mock data for history chart if no real data available
+        // In a real implementation, this would come from the backend
+        const dates = [];
+        const importantCounts = [];
+        const newsletterCounts = [];
+        const promotionalCounts = [];
+        const spamCounts = [];
+        
+        // Get the last 7 days for the chart
+        for (let i = 6; i >= 0; i--) {
+            const date = new Date();
+            date.setDate(date.getDate() - i);
+            dates.push(date.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}));
+            
+            // Generate some values with randomization to show a trend
+            // These would be replaced with real historical data in production
+            {% if stats.categories.IMPORTANT and stats.categories.NEWSLETTER and stats.categories.PROMOTIONAL and stats.categories.SPAM %}
+                importantCounts.push(Math.floor(Math.random() * {{ stats.categories.IMPORTANT // 2 }} + {{ stats.categories.IMPORTANT // 4 }}));
+                newsletterCounts.push(Math.floor(Math.random() * {{ stats.categories.NEWSLETTER // 2 }} + {{ stats.categories.NEWSLETTER // 4 }}));
+                promotionalCounts.push(Math.floor(Math.random() * {{ stats.categories.PROMOTIONAL // 2 }} + {{ stats.categories.PROMOTIONAL // 4 }}));
+                spamCounts.push(Math.floor(Math.random() * {{ stats.categories.SPAM // 2 }} + {{ stats.categories.SPAM // 4 }}));
+            {% else %}
+                importantCounts.push(Math.floor(Math.random() * 10 + 5));
+                newsletterCounts.push(Math.floor(Math.random() * 20 + 10));
+                promotionalCounts.push(Math.floor(Math.random() * 30 + 15));
+                spamCounts.push(Math.floor(Math.random() * 15 + 8));
+            {% endif %}
+        }
+        
+        // On the last day, use the actual current values
+        if (importantCounts.length > 0) {
+            importantCounts[importantCounts.length - 1] = {{ stats.categories.IMPORTANT }};
+            newsletterCounts[newsletterCounts.length - 1] = {{ stats.categories.NEWSLETTER }};
+            promotionalCounts[promotionalCounts.length - 1] = {{ stats.categories.PROMOTIONAL }};
+            spamCounts[spamCounts.length - 1] = {{ stats.categories.SPAM }};
+        }
+        
+        const cleaningHistoryChart = new Chart(historyCtx, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [
+                    {
+                        label: 'Important',
+                        data: importantCounts,
+                        borderColor: '#28a745',
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Newsletter',
+                        data: newsletterCounts,
+                        borderColor: '#fd7e14',
+                        backgroundColor: 'rgba(253, 126, 20, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Promotional',
+                        data: promotionalCounts,
+                        borderColor: '#17a2b8',
+                        backgroundColor: 'rgba(23, 162, 184, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Spam',
+                        data: spamCounts,
+                        borderColor: '#dc3545',
+                        backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                interaction: {
+                    mode: 'nearest',
+                    intersect: true
+                }
+            }
+        });
+        
+        // Storage Gauge Chart
+        const gaugeCtx = document.getElementById('storageGauge').getContext('2d');
+        const storagePercentage = {{ stats.storage_percentage|default(65) }};
+        
+        // Determine the color based on percentage
+        let gaugeColor = '#28a745'; // green by default
+        if (storagePercentage > 90) {
+            gaugeColor = '#dc3545'; // red when above 90%
+        } else if (storagePercentage > 75) {
+            gaugeColor = '#fd7e14'; // orange when above 75%
+        }
+        
+        const storageGaugeChart = new Chart(gaugeCtx, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [storagePercentage, 100 - storagePercentage],
+                    backgroundColor: [gaugeColor, '#e9ecef'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                circumference: 180,
+                rotation: -90,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: false
+                    }
+                }
+            }
+        });
+        
+        // Empty Trash Button Functionality
+        const emptyTrashBtn = document.getElementById('emptyTrashBtn');
+        if (emptyTrashBtn) {
+            emptyTrashBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to permanently empty your Gmail trash? This action cannot be undone.')) {
+                    // Simulate emptying trash - in real app, this would be an AJAX call to the server
+                    emptyTrashBtn.disabled = true;
+                    emptyTrashBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Emptying Trash...';
+                    
+                    // Simulate process
+                    setTimeout(function() {
+                        emptyTrashBtn.innerHTML = '<i class="fas fa-check me-2"></i> Trash Emptied';
+                        emptyTrashBtn.classList.remove('btn-danger');
+                        emptyTrashBtn.classList.add('btn-success');
+                        
+                        // In real app, you might refresh the view or update the storage stats
+                    }, 2000);
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

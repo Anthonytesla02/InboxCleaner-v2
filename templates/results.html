@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+
+{% block title %}Results - AI Gmail Cleaner{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">Email Classification Results</h3>
+                <div>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-light btn-sm me-2">
+                        <i class="fas fa-search me-1"></i> New Scan
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="jumbotron">
+                    <h4>AI Email Analysis Complete</h4>
+                    <p class="lead">
+                        We've analyzed your emails and grouped them into categories based on our AI classification.
+                        Review the results below and take action on the emails you want to manage.
+                    </p>
+                </div>
+                
+                <!-- AI Analysis Summary Section -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="dashboard-card h-100">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="dashboard-card-icon bg-success">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <h5 class="mb-0">Important</h5>
+                            </div>
+                            <h3 class="display-5 text-success text-center">{{ categorized_emails.IMPORTANT|length }}</h3>
+                            <p class="text-muted text-center mb-0 small">Personal and work-related emails</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="dashboard-card h-100">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="dashboard-card-icon bg-warning">
+                                    <i class="fas fa-newspaper"></i>
+                                </div>
+                                <h5 class="mb-0">Newsletter</h5>
+                            </div>
+                            <h3 class="display-5 text-warning text-center">{{ categorized_emails.NEWSLETTER|length }}</h3>
+                            <p class="text-muted text-center mb-0 small">Subscriptions and updates</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="dashboard-card h-100">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="dashboard-card-icon bg-info">
+                                    <i class="fas fa-tag"></i>
+                                </div>
+                                <h5 class="mb-0">Promotional</h5>
+                            </div>
+                            <h3 class="display-5 text-info text-center">{{ categorized_emails.PROMOTIONAL|length }}</h3>
+                            <p class="text-muted text-center mb-0 small">Marketing and promotional emails</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="dashboard-card h-100">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="dashboard-card-icon bg-danger">
+                                    <i class="fas fa-ban"></i>
+                                </div>
+                                <h5 class="mb-0">Spam</h5>
+                            </div>
+                            <h3 class="display-5 text-danger text-center">{{ categorized_emails.SPAM|length }}</h3>
+                            <p class="text-muted text-center mb-0 small">Unwanted and low-value emails</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-primary" id="reviewModalBtn">
+                            <i class="fas fa-search me-2"></i> Review Emails
+                        </button>
+                        <button type="button" class="btn btn-success" id="trashAllLowValueBtn">
+                            <i class="fas fa-trash-alt me-2"></i> Trash All Low-Value Emails
+                        </button>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="showImportantSwitch" checked>
+                        <label class="form-check-label" for="showImportantSwitch">Show important emails</label>
+                    </div>
+                </div>
+                
+                <!-- Email Filtering -->
+                <div class="filter-section mb-4">
+                    <div class="filter-title">
+                        <i class="fas fa-filter me-2"></i> Filter Results
+                    </div>
+                    
+                    <!-- Category Pills -->
+                    <div class="category-pills">
+                        <div class="category-pill bg-light active" data-category="all">
+                            All Emails <span class="badge bg-secondary">{{ categorized_emails.IMPORTANT|length + categorized_emails.NEWSLETTER|length + categorized_emails.PROMOTIONAL|length + categorized_emails.SPAM|length }}</span>
+                        </div>
+                        <div class="category-pill bg-success text-white" data-category="important">
+                            Important <span class="badge bg-white text-dark">{{ categorized_emails.IMPORTANT|length }}</span>
+                        </div>
+                        <div class="category-pill bg-warning text-dark" data-category="newsletter">
+                            Newsletter <span class="badge bg-white text-dark">{{ categorized_emails.NEWSLETTER|length }}</span>
+                        </div>
+                        <div class="category-pill bg-info text-white" data-category="promotional">
+                            Promotional <span class="badge bg-white text-dark">{{ categorized_emails.PROMOTIONAL|length }}</span>
+                        </div>
+                        <div class="category-pill bg-danger text-white" data-category="spam">
+                            Spam <span class="badge bg-white text-dark">{{ categorized_emails.SPAM|length }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Search Filter -->
+                    <div class="row mt-3">
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                <input type="text" class="form-control" id="emailSearchInput" placeholder="Search by subject, sender or content...">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select" id="sortOptions">
+                                <option value="date-desc">Newest First</option>
+                                <option value="date-asc">Oldest First</option>
+                                <option value="subject-asc">Subject (A-Z)</option>
+                                <option value="subject-desc">Subject (Z-A)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tabs for different email categories -->
+                <ul class="nav nav-tabs" id="emailCategoriesTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="spam-tab" data-bs-toggle="tab" data-bs-target="#spam" type="button" role="tab">
+                            Spam ({{ categorized_emails.SPAM|length }})
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="promotional-tab" data-bs-toggle="tab" data-bs-target="#promotional" type="button" role="tab">
+                            Promotional ({{ categorized_emails.PROMOTIONAL|length }})
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="newsletter-tab" data-bs-toggle="tab" data-bs-target="#newsletter" type="button" role="tab">
+                            Newsletter ({{ categorized_emails.NEWSLETTER|length }})
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="important-tab" data-bs-toggle="tab" data-bs-target="#important" type="button" role="tab">
+                            Important ({{ categorized_emails.IMPORTANT|length }})
+                        </button>
+                    </li>
+                    {% if categorized_emails.ERROR|length > 0 %}
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="error-tab" data-bs-toggle="tab" data-bs-target="#error" type="button" role="tab">
+                            Error ({{ categorized_emails.ERROR|length }})
+                        </button>
+                    </li>
+                    {% endif %}
+                </ul>
+                
+                <div class="tab-content p-3 border border-top-0 rounded-bottom" id="emailCategoriesContent">
+                    <!-- Spam Tab -->
+                    <div class="tab-pane fade show active" id="spam" role="tabpanel">
+                        {% if categorized_emails.SPAM|length > 0 %}
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h4>Spam Emails ({{ categorized_emails.SPAM|length }})</h4>
+                                <div>
+                                    <form action="{{ url_for('take_action') }}" method="post" class="d-inline">
+                                        <input type="hidden" name="category" value="SPAM">
+                                        <input type="hidden" name="action" value="trash">
+                                        <button type="submit" class="btn btn-danger">Trash All Spam</button>
+                                    </form>
+                                    <form action="{{ url_for('take_action') }}" method="post" class="d-inline">
+                                        <input type="hidden" name="category" value="SPAM">
+                                        <input type="hidden" name="action" value="label">
+                                        <button type="submit" class="btn btn-secondary">Label All Spam</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="email-list">
+                                {% for email in categorized_emails.SPAM %}
+                                <div class="card mb-2 category-spam">
+                                    <div class="card-header d-flex justify-content-between">
+                                        <div>
+                                            <strong>{{ email.subject }}</strong>
+                                        </div>
+                                        <small class="text-muted">{{ email.date }}</small>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="email-content flex-grow-1">
+                                                <p><strong>From:</strong> {{ email.sender }}</p>
+                                                <p><strong>Why spam:</strong> {{ email.classification.explanation }}</p>
+                                                <p class="text-truncate">{{ email.snippet }}</p>
+                                            </div>
+                                            <div class="email-actions ms-3">
+                                                <form action="{{ url_for('take_action') }}" method="post" class="d-inline">
+                                                    <input type="hidden" name="email_id" value="{{ email.id }}">
+                                                    <input type="hidden" name="action" value="trash">
+                                                    <button type="submit" class="btn btn-danger btn-sm delete-email-btn" title="Move to trash">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">No spam emails found.</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Promotional Tab -->
+                    <div class="tab-pane fade" id="promotional" role="tabpanel">
+                        {% if categorized_emails.PROMOTIONAL|length > 0 %}
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h4>Promotional Emails ({{ categorized_emails.PROMOTIONAL|length }})</h4>
+                                <div>
+                                    <form action="{{ url_for('take_action') }}" method="post" class="d-inline">
+                                        <input type="hidden" name="category" value="PROMOTIONAL">
+                                        <input type="hidden" name="action" value="trash">
+                                        <button type="submit" class="btn btn-danger">Trash All Promotional</button>
+                                    </form>
+                                    <form action="{{ url_for('take_action') }}" method="post" class="d-inline">
+                                        <input type="hidden" name="category" value="PROMOTIONAL">
+                                        <input type="hidden" name="action" value="label">
+                                        <button type="submit" class="btn btn-secondary">Label All Promotional</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="email-list">
+                                {% for email in categorized_emails.PROMOTIONAL %}
+                                <div class="card mb-2 category-promotional">
+                                    <div class="card-header d-flex justify-content-between">
+                                        <div>
+                                            <strong>{{ email.subject }}</strong>
+                                        </div>
+                                        <small class="text-muted">{{ email.date }}</small>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="email-content flex-grow-1">
+                                                <p><strong>From:</strong> {{ email.sender }}</p>
+                                                <p><strong>Why promotional:</strong> {{ email.classification.explanation }}</p>
+                                                <p class="text-truncate">{{ email.snippet }}</p>
+                                            </div>
+                                            <div class="email-actions ms-3">
+                                                <form action="{{ url_for('take_action') }}" method="post" class="d-inline">
+                                                    <input type="hidden" name="email_id" value="{{ email.id }}">
+                                                    <input type="hidden" name="action" value="trash">
+                                                    <button type="submit" class="btn btn-danger btn-sm delete-email-btn" title="Move to trash">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">No promotional emails found.</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Newsletter Tab -->
+                    <div class="tab-pane fade" id="newsletter" role="tabpanel">
+                        {% if categorized_emails.NEWSLETTER|length > 0 %}
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h4>Newsletter Emails ({{ categorized_emails.NEWSLETTER|length }})</h4>
+                                <div>
+                                    <form action="{{ url_for('take_action') }}" method="post" class="d-inline">
+                                        <input type="hidden" name="category" value="NEWSLETTER">
+                                        <input type="hidden" name="action" value="trash">
+                                        <button type="submit" class="btn btn-danger">Trash All Newsletters</button>
+                                    </form>
+                                    <form action="{{ url_for('take_action') }}" method="post" class="d-inline">
+                                        <input type="hidden" name="category" value="NEWSLETTER">
+                                        <input type="hidden" name="action" value="label">
+                                        <button type="submit" class="btn btn-secondary">Label All Newsletters</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="email-list">
+                                {% for email in categorized_emails.NEWSLETTER %}
+                                <div class="card mb-2 category-newsletter">
+                                    <div class="card-header d-flex justify-content-between">
+                                        <div>
+                                            <strong>{{ email.subject }}</strong>
+                                        </div>
+                                        <small class="text-muted">{{ email.date }}</small>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="email-content flex-grow-1">
+                                                <p><strong>From:</strong> {{ email.sender }}</p>
+                                                <p><strong>Why newsletter:</strong> {{ email.classification.explanation }}</p>
+                                                <p class="text-truncate">{{ email.snippet }}</p>
+                                            </div>
+                                            <div class="email-actions ms-3">
+                                                <form action="{{ url_for('take_action') }}" method="post" class="d-inline">
+                                                    <input type="hidden" name="email_id" value="{{ email.id }}">
+                                                    <input type="hidden" name="action" value="trash">
+                                                    <button type="submit" class="btn btn-danger btn-sm delete-email-btn" title="Move to trash">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">No newsletter emails found.</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Important Tab -->
+                    <div class="tab-pane fade" id="important" role="tabpanel">
+                        {% if categorized_emails.IMPORTANT|length > 0 %}
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h4>Important Emails ({{ categorized_emails.IMPORTANT|length }})</h4>
+                                <div>
+                                    <form action="{{ url_for('take_action') }}" method="post" class="d-inline">
+                                        <input type="hidden" name="category" value="IMPORTANT">
+                                        <input type="hidden" name="action" value="label">
+                                        <button type="submit" class="btn btn-secondary">Label All Important</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="email-list">
+                                {% for email in categorized_emails.IMPORTANT %}
+                                <div class="card mb-2 category-important">
+                                    <div class="card-header d-flex justify-content-between">
+                                        <div>
+                                            <strong>{{ email.subject }}</strong>
+                                        </div>
+                                        <small class="text-muted">{{ email.date }}</small>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="email-content flex-grow-1">
+                                                <p><strong>From:</strong> {{ email.sender }}</p>
+                                                <p><strong>Why important:</strong> {{ email.classification.explanation }}</p>
+                                                <p class="text-truncate">{{ email.snippet }}</p>
+                                            </div>
+                                            <div class="email-actions ms-3">
+                                                <form action="{{ url_for('take_action') }}" method="post" class="d-inline">
+                                                    <input type="hidden" name="email_id" value="{{ email.id }}">
+                                                    <input type="hidden" name="action" value="trash">
+                                                    <button type="submit" class="btn btn-danger btn-sm delete-email-btn" title="Move to trash">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">No important emails found.</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Error Tab -->
+                    {% if categorized_emails.ERROR|length > 0 %}
+                    <div class="tab-pane fade" id="error" role="tabpanel">
+                        <h4>Emails with Processing Errors ({{ categorized_emails.ERROR|length }})</h4>
+                        <div class="email-list">
+                            {% for email in categorized_emails.ERROR %}
+                            <div class="card mb-2 category-error">
+                                <div class="card-header d-flex justify-content-between">
+                                    <div>
+                                        <strong>{{ email.subject }}</strong>
+                                    </div>
+                                    <small class="text-muted">{{ email.date }}</small>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="email-content flex-grow-1">
+                                            <p><strong>From:</strong> {{ email.sender }}</p>
+                                            <p><strong>Error:</strong> {{ email.classification.explanation }}</p>
+                                        </div>
+                                        <div class="email-actions ms-3">
+                                            <form action="{{ url_for('take_action') }}" method="post" class="d-inline">
+                                                <input type="hidden" name="email_id" value="{{ email.id }}">
+                                                <input type="hidden" name="action" value="trash">
+                                                <button type="submit" class="btn btn-danger btn-sm delete-email-btn" title="Move to trash">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

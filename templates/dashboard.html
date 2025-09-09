@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block title %}Scan - AI Gmail Cleaner{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">AI Email Scanner</h3>
+            </div>
+            <div class="card-body">
+                <div class="jumbotron">
+                    <h4>Clean Your Inbox with AI</h4>
+                    <p class="lead">
+                        Our AI-powered tool will analyze your emails, classify them, and help you remove unwanted messages.
+                        Use the advanced options to fine-tune your scan and cleanup process.
+                    </p>
+                </div>
+                
+                <form action="{{ url_for('scan_emails') }}" method="post" id="scanForm">
+                    <!-- Basic Options Section -->
+                    <div class="filter-section">
+                        <div class="filter-title">
+                            <i class="fas fa-sliders-h me-2"></i> Basic Scan Options
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="email_count" class="form-label">Number of emails to scan:</label>
+                                    <input type="number" class="form-control" id="email_count" name="email_count" 
+                                           value="{{ email_count }}" min="10" max="500">
+                                    <div class="form-text">How many emails to analyze (10-500)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="days_old" class="form-label">Scan emails older than (days):</label>
+                                    <input type="number" class="form-control" id="days_old" name="days_old" 
+                                           value="{{ days_old }}" min="1" max="365">
+                                    <div class="form-text">Only scan emails older than this many days</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Advanced Options Section (initially collapsed) -->
+                    <div class="filter-section">
+                        <div class="filter-title mb-3">
+                            <a data-bs-toggle="collapse" href="#advancedOptions" role="button" aria-expanded="false" aria-controls="advancedOptions" class="text-decoration-none">
+                                <i class="fas fa-cogs me-2"></i> Advanced Options
+                                <i class="fas fa-chevron-down ms-2 small"></i>
+                            </a>
+                        </div>
+                        <div class="collapse" id="advancedOptions">
+                            <div class="filter-divider"></div>
+                            
+                            <!-- Date Range Options -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="date_range" class="form-label">Date Range Preset:</label>
+                                    <select class="form-select" id="date_range" name="date_range">
+                                        <option value="custom" selected>Custom (use days setting above)</option>
+                                        <option value="1week">Last Week</option>
+                                        <option value="1month">Last Month</option>
+                                        <option value="3months">Last 3 Months</option>
+                                        <option value="6months">Last 6 Months</option>
+                                        <option value="1year">Last Year</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="specific_date" class="form-label">Specific Date (optional):</label>
+                                    <input type="date" class="form-control" id="specific_date" name="specific_date">
+                                    <div class="form-text">If set, scan emails before this date</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Filter Options -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="from_filter" class="form-label">From (specific sender):</label>
+                                    <input type="text" class="form-control" id="from_filter" name="from_filter" placeholder="name@example.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="subject_filter" class="form-label">Subject contains:</label>
+                                    <input type="text" class="form-control" id="subject_filter" name="subject_filter" placeholder="newsletter, update, etc.">
+                                </div>
+                            </div>
+                            
+                            <!-- Review Mode Options -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label d-block">Review Mode:</label>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="review_mode" id="modal_review" value="modal" checked>
+                                        <label class="form-check-label" for="modal_review">Individual Review (Modal)</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="review_mode" id="batch_review" value="batch">
+                                        <label class="form-check-label" for="batch_review">Batch Review (List)</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label d-block">Auto-Process:</label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="auto_process_spam" name="auto_process_spam" value="1" checked>
+                                        <label class="form-check-label" for="auto_process_spam">
+                                            Auto-trash high-confidence spam
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="auto_process_promo" name="auto_process_promo" value="1">
+                                        <label class="form-check-label" for="auto_process_promo">
+                                            Auto-trash promotional emails
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- AI Classification Section -->
+                    <div class="filter-section">
+                        <div class="filter-title">
+                            <i class="fas fa-robot me-2"></i> AI Classification Categories
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="d-flex flex-wrap gap-3 mt-2">
+                                    <div class="category-pill bg-success text-white">
+                                        <i class="fas fa-check-circle me-2"></i> Important
+                                        <span class="badge bg-white text-dark ms-2" data-bs-toggle="tooltip" title="These emails will be kept in your inbox">Keep</span>
+                                    </div>
+                                    <div class="category-pill bg-warning text-dark">
+                                        <i class="fas fa-newspaper me-2"></i> Newsletter
+                                        <span class="badge bg-white text-dark ms-2" data-bs-toggle="tooltip" title="You'll decide what to do with these">Review</span>
+                                    </div>
+                                    <div class="category-pill bg-info text-white">
+                                        <i class="fas fa-tag me-2"></i> Promotional
+                                        <span class="badge bg-white text-dark ms-2" data-bs-toggle="tooltip" title="You'll decide what to do with these">Review</span>
+                                    </div>
+                                    <div class="category-pill bg-danger text-white">
+                                        <i class="fas fa-ban me-2"></i> Spam
+                                        <span class="badge bg-white text-dark ms-2" data-bs-toggle="tooltip" title="These will be suggested for deletion">Review</span>
+                                    </div>
+                                </div>
+                                <div class="alert alert-info mt-3">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>How it works:</strong> The AI analyzes the content, sender, and subject to determine if an email is important or can be safely removed. You'll have a chance to review the AI's decisions before taking action.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg px-5" id="scanButton">
+                            <i class="fas fa-search me-2"></i>
+                            <span id="scanButtonText">Start Scanning</span>
+                            <span class="spinner-border spinner-border-sm ms-2 d-none" id="scanSpinner"></span>
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Scan Progress (initially hidden) -->
+                <div id="scanProgress" class="mt-4 d-none">
+                    <div class="filter-section">
+                        <div class="filter-title mb-3">
+                            <i class="fas fa-spinner fa-spin me-2"></i> Scan Progress
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" id="scanProgressBar" role="progressbar" style="width: 0%"></div>
+                            </div>
+                            <div class="progress-info">
+                                <span id="scanProgressText">Initializing...</span>
+                                <span id="scanProgressCount">0/0</span>
+                            </div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <button type="button" class="btn btn-outline-secondary" id="cancelScanButton">
+                                <i class="fas fa-times me-2"></i> Cancel Scan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Email Review Modal - will be populated dynamically -->
+<div id="emailReviewContainer"></div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('#scanForm');
+        const scanButton = document.getElementById('scanButton');
+        const scanButtonText = document.getElementById('scanButtonText');
+        const scanSpinner = document.getElementById('scanSpinner');
+        const scanProgress = document.getElementById('scanProgress');
+        const scanProgressBar = document.getElementById('scanProgressBar');
+        const scanProgressText = document.getElementById('scanProgressText');
+        const scanProgressCount = document.getElementById('scanProgressCount');
+        const cancelScanButton = document.getElementById('cancelScanButton');
+        const dateRangeSelect = document.getElementById('date_range');
+        const daysOldInput = document.getElementById('days_old');
+        
+        // Initialize tooltips
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+        
+        // Date range preset handler
+        dateRangeSelect.addEventListener('change', function() {
+            const value = this.value;
+            if (value === 'custom') {
+                daysOldInput.disabled = false;
+                return;
+            }
+            
+            daysOldInput.disabled = true;
+            
+            // Set days_old based on selection
+            switch (value) {
+                case '1week':
+                    daysOldInput.value = 7;
+                    break;
+                case '1month':
+                    daysOldInput.value = 30;
+                    break;
+                case '3months':
+                    daysOldInput.value = 90;
+                    break;
+                case '6months':
+                    daysOldInput.value = 180;
+                    break;
+                case '1year':
+                    daysOldInput.value = 365;
+                    break;
+            }
+        });
+        
+        // Form submission handler
+        form.addEventListener('submit', function(e) {
+            // Uncomment this to prevent normal form submission and use AJAX instead
+            // e.preventDefault();
+            
+            // Update UI to show scanning state
+            scanButton.disabled = true;
+            scanButtonText.textContent = "Scanning...";
+            scanSpinner.classList.remove('d-none');
+            
+            // Show progress section
+            scanProgress.classList.remove('d-none');
+            
+            // Simulate progress (in a real implementation, this would be updated via AJAX)
+            let progress = 0;
+            const totalEmails = document.getElementById('email_count').value;
+            const progressInterval = setInterval(function() {
+                progress += Math.random() * 5;
+                if (progress > 100) {
+                    progress = 100;
+                    clearInterval(progressInterval);
+                }
+                
+                const currentCount = Math.floor((progress / 100) * totalEmails);
+                scanProgressBar.style.width = progress + '%';
+                scanProgressText.textContent = progress < 100 ? 'Scanning emails...' : 'Scan complete!';
+                scanProgressCount.textContent = `${currentCount}/${totalEmails}`;
+                
+                if (progress === 100) {
+                    scanProgressBar.classList.add('bg-success');
+                }
+            }, 500);
+            
+            // Cancel button handler
+            cancelScanButton.addEventListener('click', function() {
+                clearInterval(progressInterval);
+                scanButton.disabled = false;
+                scanButtonText.textContent = "Start Scanning";
+                scanSpinner.classList.add('d-none');
+                scanProgress.classList.add('d-none');
+            });
+        });
+    });
+</script>
+{% endblock %}

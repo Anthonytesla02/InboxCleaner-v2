@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Home - AI Gmail Cleaner{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">Welcome to AI Gmail Cleaner</h3>
+            </div>
+            <div class="card-body">
+                <div class="jumbotron">
+                    <h4>Your Email Assistant</h4>
+                    <p class="lead">
+                        Use our AI-powered tool to organize, classify, and clean up your Gmail inbox efficiently.
+                    </p>
+                </div>
+                
+                <div class="row mt-4">
+                    <!-- Quick Stats Overview -->
+                    <div class="col-md-6">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="dashboard-card-icon bg-primary">
+                                        <i class="fas fa-chart-pie"></i>
+                                    </div>
+                                    <span>Email Stats</span>
+                                </div>
+                                <a href="{{ url_for('stats') }}" class="btn btn-sm btn-outline-primary">View Details</a>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="list-group list-group-flush">
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>Emails Scanned</span>
+                                        <span class="badge bg-primary rounded-pill">{{ categorized_emails.IMPORTANT|length + categorized_emails.NEWSLETTER|length + categorized_emails.PROMOTIONAL|length + categorized_emails.SPAM|length + categorized_emails.ERROR|length }}</span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>Important Emails</span>
+                                        <span class="badge bg-success rounded-pill">{{ categorized_emails.IMPORTANT|length }}</span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>Promotional Emails</span>
+                                        <span class="badge bg-info rounded-pill">{{ categorized_emails.PROMOTIONAL|length }}</span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>Spam Emails</span>
+                                        <span class="badge bg-danger rounded-pill">{{ categorized_emails.SPAM|length }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="col-md-6">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="dashboard-card-icon bg-success">
+                                        <i class="fas fa-bolt"></i>
+                                    </div>
+                                    <span>Quick Actions</span>
+                                </div>
+                            </div>
+                            <div class="card-body text-center py-4">
+                                <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg mb-3 mx-2">
+                                    <i class="fas fa-search me-2"></i> Scan Emails
+                                </a>
+                                <a href="{{ url_for('trash') }}" class="btn btn-danger btn-lg mb-3 mx-2">
+                                    <i class="fas fa-trash-alt me-2"></i> Manage Trash
+                                </a>
+                                <a href="{{ url_for('results') }}" class="btn btn-info btn-lg mb-3 mx-2 text-white">
+                                    <i class="fas fa-list me-2"></i> Latest Results
+                                </a>
+                                <a href="{{ url_for('settings') }}" class="btn btn-secondary btn-lg mb-3 mx-2">
+                                    <i class="fas fa-cog me-2"></i> Settings
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Activity Section -->
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="dashboard-card-icon bg-info">
+                                        <i class="fas fa-history"></i>
+                                    </div>
+                                    <span>Recent Activity</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                {% if categorized_emails.IMPORTANT|length + categorized_emails.NEWSLETTER|length + categorized_emails.PROMOTIONAL|length + categorized_emails.SPAM|length > 0 %}
+                                    <p>Last scan: <span id="lastScanTime">Recently</span></p>
+                                    <div class="d-flex flex-wrap gap-2 mb-3">
+                                        {% if categorized_emails.SPAM|length > 0 %}
+                                        <div class="category-pill bg-danger text-white">
+                                            {{ categorized_emails.SPAM|length }} Spam emails
+                                        </div>
+                                        {% endif %}
+                                        
+                                        {% if categorized_emails.PROMOTIONAL|length > 0 %}
+                                        <div class="category-pill bg-info text-white">
+                                            {{ categorized_emails.PROMOTIONAL|length }} Promotional emails
+                                        </div>
+                                        {% endif %}
+                                        
+                                        {% if categorized_emails.NEWSLETTER|length > 0 %}
+                                        <div class="category-pill bg-warning text-dark">
+                                            {{ categorized_emails.NEWSLETTER|length }} Newsletter emails
+                                        </div>
+                                        {% endif %}
+                                        
+                                        {% if categorized_emails.IMPORTANT|length > 0 %}
+                                        <div class="category-pill bg-success text-white">
+                                            {{ categorized_emails.IMPORTANT|length }} Important emails
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="text-center mt-3">
+                                        <a href="{{ url_for('results') }}" class="btn btn-outline-primary">View Details</a>
+                                    </div>
+                                {% else %}
+                                    <div class="text-center py-4">
+                                        <p class="text-muted mb-3">No recent email scans found.</p>
+                                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Start your first scan</a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tips Section -->
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="dashboard-card-icon bg-warning text-dark">
+                                        <i class="fas fa-lightbulb"></i>
+                                    </div>
+                                    <span>Tips for Inbox Cleaning</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-body">
+                                                <h5 class="card-title"><i class="fas fa-calendar-alt text-primary me-2"></i>Regular Cleaning</h5>
+                                                <p class="card-text">Schedule regular inbox cleaning sessions to prevent email buildup. Even 10 minutes a week can make a difference.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-body">
+                                                <h5 class="card-title"><i class="fas fa-filter text-success me-2"></i>Use Filters</h5>
+                                                <p class="card-text">Set up Gmail filters to automatically categorize incoming emails and keep your inbox organized.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-body">
+                                                <h5 class="card-title"><i class="fas fa-unsubscribe text-danger me-2"></i>Unsubscribe</h5>
+                                                <p class="card-text">Take time to unsubscribe from newsletters and promotional emails you no longer read.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Any specific home page scripts can go here
+    });
+</script>
+{% endblock %}

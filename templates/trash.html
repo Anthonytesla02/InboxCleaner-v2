@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Trash - AI Gmail Cleaner{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">Gmail Trash Management</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <!-- Trash Summary Card -->
+                    <div class="col-md-6">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="dashboard-card-icon bg-danger">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </div>
+                                    <span>Trash Summary</span>
+                                </div>
+                            </div>
+                            <div class="card-body text-center py-4">
+                                <div class="trash-icon mb-3">
+                                    <i class="fas fa-trash-alt fa-5x text-danger"></i>
+                                </div>
+                                <h2 class="mb-4">{{ trash_count }}</h2>
+                                <p class="lead">Emails in Trash</p>
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Gmail automatically deletes emails in trash after 30 days.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Empty Trash Card -->
+                    <div class="col-md-6">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="dashboard-card-icon bg-warning text-dark">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </div>
+                                    <span>Empty Trash</span>
+                                </div>
+                            </div>
+                            <div class="card-body text-center py-4">
+                                <div class="mb-4">
+                                    <i class="fas fa-trash-restore-alt fa-3x text-warning mb-3"></i>
+                                    <p class="lead">Permanently delete all emails in your Gmail trash.</p>
+                                </div>
+                                <div class="alert alert-warning mb-4">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <strong>Warning:</strong> This action cannot be undone. All emails in trash will be permanently deleted.
+                                </div>
+                                <form action="{{ url_for('empty_trash') }}" method="post">
+                                    <button type="button" class="btn btn-danger btn-lg" data-bs-toggle="modal" data-bs-target="#confirmEmptyTrashModal" {% if trash_count == 0 or trash_count == 'Unknown' %}disabled{% endif %}>
+                                        <i class="fas fa-trash-alt me-2"></i> Empty Trash Now
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tips for Email Management -->
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="dashboard-card-icon bg-info">
+                                        <i class="fas fa-lightbulb"></i>
+                                    </div>
+                                    <span>Tips for Email Management</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-body">
+                                                <h5 class="card-title"><i class="fas fa-search text-primary me-2"></i>Review Before Deleting</h5>
+                                                <p class="card-text">Use our AI scanning tool to identify emails that can be safely deleted before moving them to trash.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-body">
+                                                <h5 class="card-title"><i class="fas fa-clock text-success me-2"></i>Wait Before Emptying</h5>
+                                                <p class="card-text">Consider keeping emails in trash for a few days before permanently deleting them in case you need to recover something.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card h-100 border-0 shadow-sm">
+                                            <div class="card-body">
+                                                <h5 class="card-title"><i class="fas fa-archive text-warning me-2"></i>Archive vs. Trash</h5>
+                                                <p class="card-text">Use archive for emails you might need later but want out of your inbox. Use trash for emails you're confident you won't need.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="row mt-4">
+                    <div class="col-md-12 text-center">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary me-2">
+                            <i class="fas fa-search me-2"></i> Scan Emails
+                        </a>
+                        <a href="{{ url_for('home') }}" class="btn btn-secondary">
+                            <i class="fas fa-home me-2"></i> Back to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Empty Trash Modal -->
+<div class="modal fade" id="confirmEmptyTrashModal" tabindex="-1" aria-labelledby="confirmEmptyTrashModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="confirmEmptyTrashModalLabel">Confirm Empty Trash</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-4">
+                    <i class="fas fa-exclamation-triangle fa-4x text-warning mb-3"></i>
+                    <h4>Are you absolutely sure?</h4>
+                </div>
+                <p>You are about to permanently delete <strong>all emails in your Gmail trash</strong>. This action cannot be undone.</p>
+                <p>These emails will be deleted from Gmail servers completely and cannot be recovered.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form action="{{ url_for('empty_trash') }}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash-alt me-2"></i> Yes, Empty Trash
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Any trash-specific scripts can go here
+    });
+</script>
+{% endblock %}

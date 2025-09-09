@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="admin-header">
+        <h1>👥 User Management</h1>
+        <p>View and manage all registered users</p>
+        <a href="{{ url_for('admin_panel') }}" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+
+    <div class="users-table-container">
+        <table class="users-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Joined</th>
+                    <th>Last Login</th>
+                    <th>Scans</th>
+                    <th>Emails Processed</th>
+                    <th>Admin</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user[0] }}</td>
+                    <td>
+                        <strong>{{ user[1] }}</strong>
+                        {% if user[7] %}<span class="admin-badge">Admin</span>{% endif %}
+                    </td>
+                    <td>{{ user[2] }}</td>
+                    <td>{{ user[3].strftime('%Y-%m-%d') if user[3] else 'N/A' }}</td>
+                    <td>
+                        {% if user[4] %}
+                            {{ user[4].strftime('%Y-%m-%d %H:%M') }}
+                        {% else %}
+                            <span class="never-logged">Never</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="stat-badge">{{ user[5] or 0 }}</span>
+                    </td>
+                    <td>
+                        <span class="stat-badge">{{ user[6] or 0 }}</span>
+                    </td>
+                    <td>
+                        {% if user[7] %}
+                            <span class="status-badge admin">Yes</span>
+                        {% else %}
+                            <span class="status-badge user">No</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.admin-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.admin-header h1 {
+    color: #dc3545;
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.users-table-container {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.users-table th {
+    background: #f8f9fa;
+    padding: 15px 12px;
+    text-align: left;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.users-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #dee2e6;
+    vertical-align: middle;
+}
+
+.users-table tr:hover {
+    background: #f8f9fa;
+}
+
+.admin-badge {
+    background: #dc3545;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 8px;
+}
+
+.stat-badge {
+    background: #007bff;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-badge.admin {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-badge.user {
+    background: #e9ecef;
+    color: #495057;
+}
+
+.never-logged {
+    color: #6c757d;
+    font-style: italic;
+}
+
+@media (max-width: 768px) {
+    .users-table-container {
+        overflow-x: auto;
+    }
+    
+    .users-table {
+        min-width: 800px;
+    }
+    
+    .users-table th,
+    .users-table td {
+        padding: 10px 8px;
+        font-size: 0.9rem;
+    }
+}
+</style>
+{% endblock %}

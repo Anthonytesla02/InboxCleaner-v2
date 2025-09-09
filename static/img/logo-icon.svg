@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="48px" height="48px" viewBox="0 0 48 48" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>Gmail Cleaner Logo</title>
+    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect fill="#FFFFFF" x="0" y="0" width="48" height="48" rx="8"></rect>
+        <g transform="translate(8.000000, 8.000000)">
+            <!-- Gmail Envelope -->
+            <rect fill="#E54C3C" x="0" y="0" width="32" height="24" rx="3"></rect>
+            <polygon fill="#F2F2F2" points="16 16 2 6 2 22 30 22 30 6"></polygon>
+            <polygon fill="#F2F2F2" points="30 2 16 12 2 2"></polygon>
+            
+            <!-- AI Cleaner Element -->
+            <circle fill="#6200EA" cx="24" cy="18" r="8"></circle>
+            <path d="M24,12 C20.6862915,12 18,14.6862915 18,18 C18,21.3137085 20.6862915,24 24,24 C27.3137085,24 30,21.3137085 30,18 C30,14.6862915 27.3137085,12 24,12 Z M21,15 L27,15 L27,17 L21,17 L21,15 Z M21,19 L27,19 L27,21 L21,21 L21,19 Z" fill="#FFFFFF"></path>
+            
+            <!-- Sparkle Elements -->
+            <circle fill="#FFCA28" cx="7" cy="7" r="2"></circle>
+            <circle fill="#FFCA28" cx="11" cy="3" r="1"></circle>
+            <circle fill="#FFCA28" cx="3" cy="11" r="1"></circle>
+        </g>
+    </g>
+</svg>

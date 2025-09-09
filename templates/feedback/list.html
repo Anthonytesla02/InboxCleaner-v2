@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}Community Feedback{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="feedback-header">
+        <h1>🌐 Community Feedback</h1>
+        <p>See what the community is saying and share your own thoughts</p>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('submit_feedback') }}" class="btn btn-primary">
+            💬 Submit Feedback
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="feedback-filters">
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="general">General</button>
+            <button class="filter-btn" data-filter="bug">Bug Reports</button>
+            <button class="filter-btn" data-filter="feature">Feature Requests</button>
+            <button class="filter-btn" data-filter="improvement">Improvements</button>
+        </div>
+    </div>
+
+    <div class="feedback-grid">
+        {% for feedback in feedback_items %}
+        <div class="feedback-card" data-category="{{ feedback[3] }}">
+            <div class="feedback-card-header">
+                <h3>{{ feedback[1] }}</h3>
+                <div class="feedback-meta">
+                    <span class="feedback-category category-{{ feedback[3] }}">{{ feedback[3] }}</span>
+                    <span class="feedback-status status-{{ feedback[4] }}">{{ feedback[4] }}</span>
+                </div>
+            </div>
+            
+            <div class="feedback-content">
+                {{ feedback[2] }}
+            </div>
+            
+            <div class="feedback-footer">
+                <div class="feedback-author">
+                    👤 {{ feedback[6] }}
+                </div>
+                <div class="feedback-date">
+                    📅 {{ feedback[5].strftime('%B %d, %Y') }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if not feedback_items %}
+    <div class="no-feedback">
+        <div class="no-feedback-icon">💬</div>
+        <h3>No feedback yet</h3>
+        <p>Be the first to share your thoughts with the community!</p>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('submit_feedback') }}" class="btn btn-primary">Submit First Feedback</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.feedback-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.feedback-header h1 {
+    color: #007bff;
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.feedback-filters {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.filter-buttons {
+    display: inline-flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    padding: 8px 16px;
+    border: 2px solid #ddd;
+    background: white;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.feedback-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 25px;
+}
+
+.feedback-card {
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.feedback-card:hover {
+    transform: translateY(-2px);
+}
+
+.feedback-card-header {
+    margin-bottom: 15px;
+}
+
+.feedback-card-header h3 {
+    margin: 0 0 10px 0;
+    color: #333;
+    font-size: 1.2rem;
+}
+
+.feedback-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.feedback-category,
+.feedback-status {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.category-general {
+    background: #e9ecef;
+    color: #495057;
+}
+
+.category-bug {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.category-feature {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.category-improvement {
+    background: #d4edda;
+    color: #155724;
+}
+
+.category-compliment {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-open {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-in_progress {
+    background: #cce5ff;
+    color: #004085;
+}
+
+.status-resolved {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-closed {
+    background: #e9ecef;
+    color: #495057;
+}
+
+.feedback-content {
+    line-height: 1.6;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.feedback-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: #666;
+    border-top: 1px solid #eee;
+    padding-top: 15px;
+}
+
+.no-feedback {
+    text-align: center;
+    padding: 60px 20px;
+    color: #666;
+}
+
+.no-feedback-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .feedback-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .filter-buttons {
+        justify-content: center;
+    }
+    
+    .feedback-footer {
+        flex-direction: column;
+        gap: 5px;
+        align-items: flex-start;
+    }
+}
+</style>
+
+<script>
+// Filter functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const feedbackCards = document.querySelectorAll('.feedback-card');
+    
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Update active button
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            
+            const filter = this.dataset.filter;
+            
+            // Filter cards
+            feedbackCards.forEach(card => {
+                if (filter === 'all' || card.dataset.category === filter) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

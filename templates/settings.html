@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - AI Gmail Cleaner{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">Application Settings</h3>
+            </div>
+            <div class="card-body">
+                <!-- Scan Settings Section -->
+                <form action="{{ url_for('save_settings') }}" method="post">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="dashboard-card">
+                                <div class="dashboard-card-header">
+                                    <div class="d-flex align-items-center">
+                                        <div class="dashboard-card-icon bg-primary">
+                                            <i class="fas fa-search"></i>
+                                        </div>
+                                        <span>Scan Settings</span>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="email_count" class="form-label">Default Number of Emails to Scan</label>
+                                        <input type="number" class="form-control" id="email_count" name="email_count" 
+                                               value="{{ email_count }}" min="10" max="500">
+                                        <div class="form-text">How many emails the AI should analyze (10-500)</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="days_old" class="form-label">Default Age Filter (days)</label>
+                                        <input type="number" class="form-control" id="days_old" name="days_old" 
+                                               value="{{ days_old }}" min="1" max="365">
+                                        <div class="form-text">By default, scan emails older than this many days</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="dashboard-card">
+                                <div class="dashboard-card-header">
+                                    <div class="d-flex align-items-center">
+                                        <div class="dashboard-card-icon bg-info">
+                                            <i class="fas fa-sliders-h"></i>
+                                        </div>
+                                        <span>Display Preferences</span>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Sidebar Display</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="sidebar_default" id="sidebarExpanded" value="expanded" checked>
+                                            <label class="form-check-label" for="sidebarExpanded">
+                                                Start with expanded sidebar
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="sidebar_default" id="sidebarCollapsed" value="collapsed">
+                                            <label class="form-check-label" for="sidebarCollapsed">
+                                                Start with collapsed sidebar
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Email Review Mode</label>
+                                        <select class="form-select" name="review_mode">
+                                            <option value="modal" selected>Modal popup (recommended)</option>
+                                            <option value="list">List view</option>
+                                        </select>
+                                        <div class="form-text">How to display emails for review after scanning</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="dashboard-card">
+                                <div class="dashboard-card-header">
+                                    <div class="d-flex align-items-center">
+                                        <div class="dashboard-card-icon bg-warning">
+                                            <i class="fas fa-robot"></i>
+                                        </div>
+                                        <span>AI Settings</span>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="ai_model" class="form-label">AI Model</label>
+                                        <select class="form-select" id="ai_model" name="ai_model">
+                                            <option value="mistral-medium" selected>Mistral Medium (Recommended)</option>
+                                            <option value="mistral-small">Mistral Small (Faster)</option>
+                                            <option value="mistral-large">Mistral Large (Most Accurate)</option>
+                                        </select>
+                                        <div class="form-text">Choose the AI model for email classification. More powerful models are more accurate but may be slower.</div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="ai_confidence" class="form-label">Confidence Threshold</label>
+                                        <select class="form-select" id="ai_confidence" name="ai_confidence">
+                                            <option value="high">High (Only strong predictions)</option>
+                                            <option value="medium" selected>Medium (Balanced)</option>
+                                            <option value="low">Low (More classifications)</option>
+                                        </select>
+                                        <div class="form-text">Set how confident the AI must be to classify an email. Higher settings are more accurate but may leave more emails unclassified.</div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Auto-Processing Options</label>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="auto_process_spam" name="auto_process_spam" value="1" checked>
+                                            <label class="form-check-label" for="auto_process_spam">
+                                                Auto-trash high-confidence spam
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="auto_process_promo" name="auto_process_promo" value="1">
+                                            <label class="form-check-label" for="auto_process_promo">
+                                                Auto-trash promotional emails
+                                            </label>
+                                        </div>
+                                        <div class="form-text">Choose which email categories should be automatically trashed during scanning.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="dashboard-card">
+                                <div class="dashboard-card-header">
+                                    <div class="d-flex align-items-center">
+                                        <div class="dashboard-card-icon bg-success">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <span>Account Settings</span>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-4">
+                                        <h5 class="mb-3">Gmail Connection</h5>
+                                        <div class="d-flex align-items-center mb-3">
+                                            <div class="me-3">
+                                                <span class="badge bg-success p-2">
+                                                    <i class="fas fa-check-circle me-1"></i> Connected
+                                                </span>
+                                            </div>
+                                            <div>
+                                                <p class="mb-0"><strong>Connected Account:</strong> {{ email if email else 'Your Gmail account' }}</p>
+                                            </div>
+                                        </div>
+                                        <p class="text-muted small">To disconnect your account, click the logout button below.</p>
+                                        <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                                            <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">
+                                                <i class="fas fa-sign-out-alt me-2"></i> Logout
+                                            </a>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-0">
+                                        <h5 class="mb-3">Privacy Settings</h5>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="save_results" name="save_results" value="1" checked>
+                                            <label class="form-check-label" for="save_results">
+                                                Save scan results for later viewing
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="improve_ai" name="improve_ai" value="1">
+                                            <label class="form-check-label" for="improve_ai">
+                                                Share anonymous classification data to improve AI
+                                            </label>
+                                        </div>
+                                        <p class="text-muted small">Your email content is never stored or shared. Only anonymous classification statistics may be shared if you opt in to help improve the AI.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <div class="row mt-4">
+                        <div class="col-md-12 text-center">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i> Save Settings
+                            </button>
+                            <a href="{{ url_for('home') }}" class="btn btn-secondary btn-lg ms-2">
+                                <i class="fas fa-times me-2"></i> Cancel
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle sidebar options
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarExpanded = document.getElementById('sidebarExpanded');
+        const sidebarCollapsed = document.getElementById('sidebarCollapsed');
+        
+        // Set initial state based on current sidebar
+        if (sidebar.classList.contains('collapsed')) {
+            sidebarCollapsed.checked = true;
+        } else {
+            sidebarExpanded.checked = true;
+        }
+        
+        // Allow real-time preview
+        sidebarExpanded.addEventListener('change', function() {
+            if (this.checked) {
+                sidebar.classList.remove('collapsed');
+            }
+        });
+        
+        sidebarCollapsed.addEventListener('change', function() {
+            if (this.checked) {
+                sidebar.classList.add('collapsed');
+            }
+        });
+    });
+</script>
+{% endblock %}
