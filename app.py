@@ -705,6 +705,50 @@ def oauth2callback():
         with open(TOKEN_FILE, 'wb') as token:
             pickle.dump(creds, token)
         
+        # Get user info from Google to create/login Flask user
+        from googleapiclient.discovery import build
+        gmail_service = build('gmail', 'v1', credentials=creds)
+        profile = gmail_service.users().getProfile(userId='me').execute()
+        gmail_address = profile['emailAddress']
+        
+        # Create or find user in database
+        conn = get_db_connection()
+        if conn:
+            cur = conn.cursor()
+            # Check if user exists
+            cur.execute("SELECT id, username, email, is_admin FROM users WHERE email = %s", (gmail_address,))
+            user_data = cur.fetchone()
+            
+            if not user_data:
+                # Create new user with Gmail info
+                username = gmail_address.split('@')[0]  # Use email prefix as username
+                # Make sure username is unique
+                cur.execute("SELECT COUNT(*) FROM users WHERE username = %s", (username,))
+                if cur.fetchone()[0] > 0:
+                    username = f"{username}_{int(time.time())}"  # Add timestamp if duplicate
+                
+                cur.execute(
+                    "INSERT INTO users (username, email, password_hash, is_admin) VALUES (%s, %s, %s, %s) RETURNING id",
+                    (username, gmail_address, generate_password_hash('oauth_user'), False)
+                )
+                user_id = cur.fetchone()[0]
+                conn.commit()
+                
+                # Create User object for Flask-Login
+                user = User(user_id, username, gmail_address, False)
+            else:
+                # Use existing user
+                user = User(user_data[0], user_data[1], user_data[2], user_data[3])
+                # Update last login
+                cur.execute("UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = %s", (user.id,))
+                conn.commit()
+            
+            cur.close()
+            conn.close()
+            
+            # Log the user into Flask-Login
+            login_user(user)
+            
         flash('Successfully connected to Gmail!', 'success')
         return redirect(url_for('dashboard'))
         
