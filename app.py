@@ -676,11 +676,41 @@ def login():
 @app.route('/oauth2callback')
 def oauth2callback():
     """Process OAuth2 callback from Google"""
-    # Check for state from original authorization request
-    state = session.get('state')
-    
-    if not state:
-        flash('Authorization failed: Invalid state', 'error')
+    try:
+        # Check for state from original authorization request
+        state = session.get('state')
+        
+        if not state:
+            flash('Authorization failed: Invalid state', 'error')
+            return redirect(url_for('index'))
+        
+        # Create flow using the same configuration as login
+        flow = InstalledAppFlow.from_client_secrets_file(
+            'credentials.json', scopes=SCOPES)
+        
+        # Set up the redirect URI to match what was used in authorization
+        host = request.headers.get('X-Forwarded-Host', request.host)
+        if ':' in host:
+            host = host.split(':', 1)[0]
+        proto = request.headers.get('X-Forwarded-Proto', 'https')
+        redirect_uri = f"{proto}://{host}/oauth2callback"
+        flow.redirect_uri = redirect_uri
+        
+        # Fetch the token using the authorization response
+        authorization_response = request.url.replace('http://', 'https://')
+        flow.fetch_token(authorization_response=authorization_response)
+        
+        # Save credentials
+        creds = flow.credentials
+        with open(TOKEN_FILE, 'wb') as token:
+            pickle.dump(creds, token)
+        
+        flash('Successfully connected to Gmail!', 'success')
+        return redirect(url_for('dashboard'))
+        
+    except Exception as e:
+        print(f"OAuth2 callback error: {str(e)}")
+        flash(f'Authorization failed: {str(e)}', 'error')
         return redirect(url_for('index'))
 
 # Traditional Authentication Routes
