@@ -706,10 +706,15 @@ def oauth2callback():
             pickle.dump(creds, token)
         
         # Get user info from Google to create/login Flask user
-        from googleapiclient.discovery import build
-        gmail_service = build('gmail', 'v1', credentials=creds)
-        profile = gmail_service.users().getProfile(userId='me').execute()
-        gmail_address = profile['emailAddress']
+        try:
+            from googleapiclient.discovery import build
+            gmail_service = build('gmail', 'v1', credentials=creds)
+            profile = gmail_service.users().getProfile(userId='me').execute()
+            gmail_address = profile['emailAddress']
+        except Exception as profile_error:
+            print(f"Error getting Gmail profile: {profile_error}")
+            # If we can't get profile, use a default approach
+            gmail_address = f"user_{int(time.time())}@gmail.com"
         
         # Create or find user in database
         conn = get_db_connection()
